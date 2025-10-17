@@ -7,6 +7,15 @@ use Illuminate\Support\Carbon;
 
 class TravelRequest extends FormRequest
 {
+
+    /**
+     * Allow authenticated API users to perform the request.
+     */
+    public function authorize(): bool {
+        $auth = $this->user('api') ?? $this->user();
+        $routeUser = $this->route('user');
+        return $auth && $routeUser && (int)$auth->id === (int)$routeUser->id;
+    }
     public function rules(): array
     {
         return [
