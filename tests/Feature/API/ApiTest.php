@@ -2,10 +2,12 @@
 
 use App\Models\User;
 use Laravel\Passport\Passport;
+use Illuminate\Support\Carbon;
 
 beforeEach(function () {
     $this->user = User::factory()->create();
     Passport::actingAs($this->user);
+    Carbon::setTestNow('2024-01-01 00:00:00');
 });
 
 test('api travel to location and date', function () {
@@ -68,7 +70,7 @@ test('api forward one week into the future', function () {
         'travelTo' => '0080-05-01 12:00:00',
     ]);
 
-    $this->get(route('travel.forward', ['user' => $this->user->id]))
+    $this->post(route('api.forward', ['user' => $this->user->id]))
         ->assertStatus(200)
         ->assertJsonStructure([
             'data' => [
@@ -95,7 +97,7 @@ test('api reverse one week into the past', function () {
         'travelTo' => '0080-05-01 12:00:00',
     ]);
 
-    $this->put(route('travel.back', ['user' => $this->user->id]))
+    $this->post(route('api.back', ['user' => $this->user->id]))
         ->assertStatus(200)
         ->assertJsonStructure([
             'data' => [

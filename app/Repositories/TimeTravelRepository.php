@@ -23,11 +23,51 @@ class TimeTravelRepository
         return $user;
     }
 
+     /**
+     * Move one week into the agent's perspective future.
+     */
     public function forward($user): User
     {
         // move one week into the agent's perspective future
-        $user->update(['traveled_to_date' => $user->traveled_to_date->add($user->traveled_at_date->diffInSeconds(now()), 'seconds')->addWeek(), 'traveled_at_date' => now()]);
+        $this->ensureHasTravelTimestamps($user);
+
+        // Agent-perspective "now" = traveled_to_date + (real time elapsed since traveled_at_date)
+        $agentNow = $user->traveled_to_date->copy()
+            ->addSeconds($user->traveled_at_date->diffInSeconds(now()));
+
+        $user->update([
+            'traveled_to_date' => $agentNow->copy()->addWeek(),
+            'traveled_at_date' => now(),
+        ]);
+        return $user;
+    }
+    /**
+     * Move one week into the agent's perspective past.
+     */
+    public function back(User $user): User
+    {
+        $this->ensureHasTravelTimestamps($user);
+
+        $agentNow = $user->traveled_to_date->copy()
+            ->addSeconds($user->traveled_at_date->diffInSeconds(now()));
+
+        $user->update([
+            'traveled_to_date' => $agentNow->copy()->subWeek(),
+            'traveled_at_date' => now(),
+        ]);
 
         return $user;
     }
+
+    /**
+     * Ensure timestamps exist before moving in time.
+     * Prevents null dereferences if a brand new user calls forward/back.
+     */
+    private function ensureHasTravelTimestamps(User $user): void
+    {
+        if (is_null($user->traveled_to_date) || is_null($user->traveled_at_date)) {
+            throw new \InvalidArgumentException('Cannot move forward/back before traveling; timestamps are not initialized.');
+        }
+    }
+
 }
