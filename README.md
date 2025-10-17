@@ -23,6 +23,11 @@ This PR keeps the existing model/resource intact and adds the missing actions wi
 - **Tests**
     - **Unit**: repository (`travel/return/forward/back`, guards, cumulative behavior), resource shape/math, and request validation rules.
     - **Feature/API**: travel/return/forward/back via `POST` endpoints; frozen time to avoid flakiness.
+    - First Run NPM Run Build
+    - composer test
+    - or
+    - php artisan test --testsuite=Unit
+    - php artisan test --testsuite=Feature --filter=ApiTest
 
 ## Endpoints
 
@@ -50,6 +55,30 @@ All routes are under `/api` and require `auth:api` (Passport).
     }
 }
 ```
+
+## Curl Examples
+
+# Travel
+
+curl -X POST "http://127.0.0.1:8000/api/$UID/travel" \
+ -H "Authorization: Bearer $TOKEN" \
+ -H "Content-Type: application/json" \
+ -d '{"location":"Paris","travelTo":"1920-06-15 12:00:00"}'
+
+# Forward one week (agent perspective)
+
+curl -X POST "http://127.0.0.1:8000/api/$UID/forward" \
+ -H "Authorization: Bearer $TOKEN"
+
+# Back one week (agent perspective)
+
+curl -X POST "http://127.0.0.1:8000/api/$UID/back" \
+ -H "Authorization: Bearer $TOKEN"
+
+# Return to present
+
+curl -X POST "http://127.0.0.1:8000/api/$UID/return" \
+ -H "Authorization: Bearer $TOKEN"
 
 ## If I had more time (V2 roadmap)
 
